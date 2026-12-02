@@ -1,7 +1,7 @@
-package src.repository;
+package repository;
 
 import java.util.ArrayList;
-import src.model.Professor;
+import model.Professor;
 
 public class ProfessorRepository {
   // Cria a referência para a lista de professores//

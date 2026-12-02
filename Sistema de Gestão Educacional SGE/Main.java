@@ -1,12 +1,12 @@
 
 import java.util.Scanner;
-import src.model.Administrador;
-import src.model.Aluno;
-import src.model.Avaliacao;
-import src.model.Curso;
-import src.model.CursoEAD;
-import src.model.CursoPresencial;
-import src.model.Professor;
+import model.Administrador;
+import model.Aluno;
+import model.Avaliacao;
+import model.Curso;
+import model.CursoEAD;
+import model.CursoPresencial;
+import model.Professor;
 
 public class Main {
     public static void main(String[] args) {

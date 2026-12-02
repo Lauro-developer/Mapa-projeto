@@ -1,8 +1,8 @@
-package src.service;
+package service;
 
 import java.util.ArrayList;
-import src.model.Aluno;
-import src.repository.AlunoRepository;
+import model.Aluno;
+import repository.AlunoRepository;
 
 public class AlunoService {
 

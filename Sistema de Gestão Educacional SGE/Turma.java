@@ -1,7 +1,7 @@
 import java.util.ArrayList;
-import src.model.Aluno;
-import src.model.Curso;
-import src.model.Professor;
+import model.Aluno;
+import model.Curso;
+import model.Professor;
 
 public class Turma {
     private int codigo;

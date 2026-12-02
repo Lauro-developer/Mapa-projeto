@@ -1,4 +1,4 @@
-package src.model;
+package model;
 
 abstract class Usuario {
     private String login;

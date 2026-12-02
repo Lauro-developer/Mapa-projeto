@@ -1,4 +1,4 @@
-package src.model;
+package model;
 
 public class Administrador extends Usuario implements Autenticacao {
 

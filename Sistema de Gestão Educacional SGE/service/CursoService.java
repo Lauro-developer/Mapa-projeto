@@ -1,8 +1,8 @@
-package src.service;
+package service;
 
 import java.util.ArrayList;
-import src.model.Curso;
-import src.repository.CursoRepository;
+import model.Curso;
+import repository.CursoRepository;
 
 public class CursoService {
   private CursoRepository cursoRepository;

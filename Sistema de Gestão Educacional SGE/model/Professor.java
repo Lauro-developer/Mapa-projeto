@@ -1,4 +1,4 @@
-package src.model;
+package model;
 
 public class Professor extends Usuario implements Autenticacao {
     private String nome;

@@ -1,6 +1,6 @@
-package src.repository;
+package repository;
 
-import src.model.Curso;
+import model.Curso;
 import java.util.ArrayList;
 
 public class CursoRepository {

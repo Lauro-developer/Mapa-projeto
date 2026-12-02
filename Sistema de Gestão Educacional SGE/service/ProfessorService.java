@@ -1,8 +1,8 @@
-package src.service;
+package service;
 
 import java.util.ArrayList;
-import src.repository.ProfessorRepository;
-import src.model.Professor;
+import repository.ProfessorRepository;
+import model.Professor;
 
 public class ProfessorService {
   // Cria uma referência para o Repository que será responsável pelo armazenamento
