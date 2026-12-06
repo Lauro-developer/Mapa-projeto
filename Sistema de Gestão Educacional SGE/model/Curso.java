@@ -1,42 +1,52 @@
 package model;
 
-public class Curso {
+public class Curso implements Relatorio {
     private String nome;
-    private int codigo;
+    private final int codigo;
     private int cargaHoraria;
 
-    public void setCargaHoraria(int cargaHoraria) {
-        this.cargaHoraria = cargaHoraria;
-    }
-
-    public int getCargaHoraria() {
-        return cargaHoraria;
-    }
-
-    public void setCodigo(int codigo) {
-        this.codigo = codigo;
-    }
-
-    public int getCodigo() {
-        return codigo;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
+    public Curso(String nome, int codigo, int cargaHoraria) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+        this.codigo = Validacao.positivo(codigo, "Código do curso");
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
     }
 
     public String getNome() {
         return nome;
     }
 
+    public void setNome(String nome) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+    }
+
+    // O código identifica o curso: só tem getter.
+    public int getCodigo() {
+        return codigo;
+    }
+
+    public int getCargaHoraria() {
+        return cargaHoraria;
+    }
+
+    public void setCargaHoraria(int cargaHoraria) {
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
+    }
+
+    /** Tipo do curso; as subclasses sobrescrevem. */
+    public String getTipo() {
+        return "Geral";
+    }
+
+    /** Informações do curso; as subclasses sobrescrevem para detalhar o seu formato (Fase 4). */
+    public void detalharCurso() {
+        System.out.println("Curso: " + nome + " | Carga horária: " + cargaHoraria + "h");
+    }
+
+    @Override
     public void gerarRelatorio() {
         System.out.println("Nome: " + nome);
         System.out.println("Código: " + codigo);
-        System.out.println("Carga Horária: " + cargaHoraria);
+        System.out.println("Carga horária: " + cargaHoraria + "h");
+        System.out.println("Tipo: " + getTipo());
     }
-
-    public void detalharCurso() {
-
-    }
-
 }

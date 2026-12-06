@@ -1,0 +1,135 @@
+FASE 1 - MODELAGEM INICIAL (CLASSES E OBJETOS)
+
+public class Aluno {
+    private String nome;
+    private final int matricula;
+    private String curso;
+
+    public Aluno(String nome, int matricula, String curso) {
+        this.nome = Validacao.texto(nome, "Nome");
+        this.matricula = Validacao.positivo(matricula, "Matrícula");
+        this.curso = Validacao.texto(curso, "Curso");
+    }
+    public String getNome() {
+        return nome;
+    }
+    public void setNome(String nome) {
+        this.nome = Validacao.texto(nome, "Nome");
+    }
+    public String getCurso() {
+        return curso;
+    }
+    public void setCurso(String curso) {
+        this.curso = Validacao.texto(curso, "Curso");
+    }
+    public int getMatricula() {
+        return matricula;
+    }
+}
+
+public class Professor {
+
+    private String nome;
+    private String especialidade;
+    private final int registro;
+
+    public Professor(String nome, String especialidade, int registro) {
+        this.nome = Validacao.texto(nome, "Nome");
+        this.especialidade = Validacao.texto(especialidade, "Especialidade");
+        this.registro = Validacao.positivo(registro, "Registro");
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = Validacao.texto(nome, "Nome");
+    }
+
+    public String getEspecialidade() {
+        return especialidade;
+    }
+
+    public void setEspecialidade(String especialidade) {
+        this.especialidade = Validacao.texto(especialidade, "Especialidade");
+    }
+
+    public int getRegistro() {
+        return registro;
+    }
+}
+public class Curso {
+
+    private String nome;
+    private final int codigo;
+    private int cargaHoraria;
+
+    public Curso(String nome, int codigo, int cargaHoraria) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+        this.codigo = Validacao.positivo(codigo, "Código do curso");
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+    }
+
+    public int getCodigo() {
+        return codigo;
+    }
+
+    public int getCargaHoraria() {
+        return cargaHoraria;
+    }
+
+    public void setCargaHoraria(int cargaHoraria) {
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+        System.out.println("===== FASE 1 - MODELAGEM INICIAL =====");
+
+        // Instanciando os objetos
+        Aluno aluno = new Aluno("Ana Souza", 1001, "Engenharia de Software");
+        Professor professor = new Professor("Carlos Lima", "Banco de Dados", 501);
+        Curso curso = new Curso("Engenharia de Software", 10, 3600);
+
+        System.out.println("\n--- Objetos criados ---");
+        System.out.println("Aluno: " + aluno.getNome()
+                + " | Matrícula: " + aluno.getMatricula()
+                + " | Curso: " + aluno.getCurso());
+        System.out.println("Professor: " + professor.getNome()
+                + " | Especialidade: " + professor.getEspecialidade()
+                + " | Registro: " + professor.getRegistro());
+        System.out.println("Curso: " + curso.getNome()
+                + " | Código: " + curso.getCodigo()
+                + " | Carga horária: " + curso.getCargaHoraria() + "h");
+
+        System.out.println("\n--- Alterando atributos com valores válidos ---");
+        aluno.setCurso("Ciência da Computação");
+        curso.setCargaHoraria(3200);
+        System.out.println("Curso do aluno agora é: " + aluno.getCurso());
+        System.out.println("Carga horária do curso agora é: " + curso.getCargaHoraria() + "h");
+
+        System.out.println("\n--- Validação de atributos ---");
+        tentar("Aluno com nome em branco", () -> new Aluno("  ", 1002, "ADS"));
+        tentar("Aluno com matrícula 0", () -> new Aluno("Bia", 0, "ADS"));
+        tentar("Aluno sem curso", () -> new Aluno("Bia", 1002, null));
+        tentar("Professor sem especialidade", () -> new Professor("Dora", null, 502));
+        tentar("Professor com registro negativo", () -> new Professor("Dora", "Redes", -5));
+        tentar("Curso sem nome", () -> new Curso("", 11, 80));
+        tentar("Curso com carga horária 0", () -> new Curso("ADS", 12, 0));
+        tentar("Alterar curso do aluno para vazio", () -> aluno.setCurso(""));
+
+        System.out.println("\nCurso do aluno continua: " + aluno.getCurso());
+    }
+}
+

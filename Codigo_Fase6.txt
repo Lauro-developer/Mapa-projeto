@@ -1,0 +1,276 @@
+FASE 6 - RELATÓRIOS E ESTATÍSTICAS (POLIMORFISMO E LAÇOS)
+
+public interface Relatorio {
+
+    void gerarRelatorio();
+}
+
+public class Aluno extends Usuario implements Autenticacao, Relatorio {
+
+    private final int matricula;
+    private String curso;
+
+    public Aluno(String nome, int matricula, String curso) {
+        super(nome);
+        this.matricula = Validacao.positivo(matricula, "Matrícula");
+        this.curso = Validacao.texto(curso, "Curso");
+    }
+
+    public String getCurso() {
+        return curso;
+    }
+
+    public void setCurso(String curso) {
+        this.curso = Validacao.texto(curso, "Curso");
+    }
+
+    public int getMatricula() {
+        return matricula;
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return credenciaisConferem(login, senha);
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        System.out.println("--- Relatório de Aluno ---");
+        System.out.println("Nome: " + getNome());
+        System.out.println("Matrícula: " + matricula);
+        System.out.println("Curso: " + curso);
+    }
+}
+
+public class Professor extends Usuario implements Autenticacao, Relatorio {
+
+    private String especialidade;
+    private final int registro;
+
+    public Professor(String nome, String especialidade, int registro) {
+        super(nome);
+        this.especialidade = Validacao.texto(especialidade, "Especialidade");
+        this.registro = Validacao.positivo(registro, "Registro");
+    }
+
+    public String getEspecialidade() {
+        return especialidade;
+    }
+
+    public void setEspecialidade(String especialidade) {
+        this.especialidade = Validacao.texto(especialidade, "Especialidade");
+    }
+
+    public int getRegistro() {
+        return registro;
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return credenciaisConferem(login, senha);
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        System.out.println("--- Relatório de Professor ---");
+        System.out.println("Nome: " + getNome());
+        System.out.println("Registro: " + registro);
+        System.out.println("Especialidade: " + especialidade);
+    }
+}
+
+public class Curso implements Relatorio {
+
+    private String nome;
+    private final int codigo;
+    private int cargaHoraria;
+
+    public Curso(String nome, int codigo, int cargaHoraria) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+        this.codigo = Validacao.positivo(codigo, "Código do curso");
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+    }
+
+    public int getCodigo() {
+        return codigo;
+    }
+
+    public int getCargaHoraria() {
+        return cargaHoraria;
+    }
+
+    public void setCargaHoraria(int cargaHoraria) {
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
+    }
+
+    public void detalharCurso() {
+        System.out.println("Curso: " + nome
+                + " | Código: " + codigo
+                + " | Carga horária: " + cargaHoraria + "h");
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        System.out.println("--- Relatório de Curso ---");
+        System.out.println("Nome: " + nome);
+        System.out.println("Código: " + codigo);
+        System.out.println("Carga horária: " + cargaHoraria + "h");
+    }
+}
+
+public class CursoPresencial extends Curso {
+
+    private String salaDeAula;
+
+    public CursoPresencial(String nome, int codigo, int cargaHoraria, String salaDeAula) {
+        super(nome, codigo, cargaHoraria);
+        this.salaDeAula = Validacao.texto(salaDeAula, "Sala de aula");
+    }
+
+    public String getSalaDeAula() {
+        return salaDeAula;
+    }
+
+    public void setSalaDeAula(String salaDeAula) {
+        this.salaDeAula = Validacao.texto(salaDeAula, "Sala de aula");
+    }
+
+    @Override
+    public void detalharCurso() {
+        System.out.println("Curso presencial: " + getNome()
+                + " | Código: " + getCodigo()
+                + " | Carga horária: " + getCargaHoraria() + "h"
+                + " | Sala de aula: " + salaDeAula);
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        super.gerarRelatorio();
+        System.out.println("Modalidade: Presencial");
+        System.out.println("Sala de aula: " + salaDeAula);
+    }
+}
+
+public class CursoEAD extends Curso {
+
+    private String plataformaVirtual;
+
+    public CursoEAD(String nome, int codigo, int cargaHoraria, String plataformaVirtual) {
+        super(nome, codigo, cargaHoraria);
+        this.plataformaVirtual = Validacao.texto(plataformaVirtual, "Plataforma virtual");
+    }
+
+    public String getPlataformaVirtual() {
+        return plataformaVirtual;
+    }
+
+    public void setPlataformaVirtual(String plataformaVirtual) {
+        this.plataformaVirtual = Validacao.texto(plataformaVirtual, "Plataforma virtual");
+    }
+
+    @Override
+    public void detalharCurso() {
+        System.out.println("Curso EAD: " + getNome()
+                + " | Código: " + getCodigo()
+                + " | Carga horária: " + getCargaHoraria() + "h"
+                + " | Plataforma virtual: " + plataformaVirtual);
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        super.gerarRelatorio();
+        System.out.println("Modalidade: EAD");
+        System.out.println("Plataforma virtual: " + plataformaVirtual);
+    }
+}
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+        List<Relatorio> alunos = new ArrayList<>();
+        alunos.add(new Aluno("Ana Souza", 1001, "Engenharia de Software"));
+        alunos.add(new Aluno("Bia Reis", 1002, "Ciência de Dados"));
+
+        List<Relatorio> professores = new ArrayList<>();
+        professores.add(new Professor("Carlos Lima", "Banco de Dados", 501));
+        professores.add(new Professor("Dora Alves", "Redes de Computadores", 502));
+
+        List<Relatorio> cursos = new ArrayList<>();
+        cursos.add(new CursoPresencial("Engenharia de Software", 10, 3600, "Sala 204"));
+        cursos.add(new CursoEAD("Ciência de Dados", 20, 2400, "Moodle"));
+
+        Scanner entrada = new Scanner(System.in);
+        int opcao = -1;
+
+        while (opcao != 0) {
+            exibirMenu();
+            opcao = lerOpcao(entrada);
+
+            switch (opcao) {
+                case 1:
+                    gerarRelatorios(alunos);
+                    break;
+                case 2:
+                    gerarRelatorios(professores);
+                    break;
+                case 3:
+                    gerarRelatorios(cursos);
+                    break;
+                case 4:
+                    List<Relatorio> todos = new ArrayList<>();
+                    todos.addAll(alunos);
+                    todos.addAll(professores);
+                    todos.addAll(cursos);
+                    gerarRelatorios(todos);
+                    break;
+                case 0:
+                    System.out.println("Encerrando o sistema.");
+                    break;
+                default:
+                    System.out.println("Opção inválida. Escolha um número de 0 a 4.");
+            }
+        }
+    }
+
+    private static void exibirMenu() {
+        System.out.println();
+        System.out.println("===== MENU DE RELATÓRIOS =====");
+        System.out.println("1 - Relatórios dos alunos");
+        System.out.println("2 - Relatórios dos professores");
+        System.out.println("3 - Relatórios dos cursos");
+        System.out.println("4 - Todos os relatórios em sequência");
+        System.out.println("0 - Sair");
+        System.out.print("Escolha uma opção: ");
+    }
+
+    private static int lerOpcao(Scanner entrada) {
+        if (!entrada.hasNextLine()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(entrada.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static void gerarRelatorios(List<Relatorio> relatorios) {
+        System.out.println();
+        for (Relatorio relatorio : relatorios) {
+            relatorio.gerarRelatorio();
+            System.out.println();
+        }
+    }
+}

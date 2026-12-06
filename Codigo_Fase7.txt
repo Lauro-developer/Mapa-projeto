@@ -1,0 +1,1030 @@
+FASE 7 - ARQUITETURA EM CAMADAS (BOA PRÁTICA DE PROJETO)
+
+package model;
+
+final class Validacao {
+
+    private Validacao() {
+    }
+
+    static String texto(String valor, String campo) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException("Campo obrigatório não preenchido: " + campo + ".");
+        }
+        return valor.trim();
+    }
+
+    static int positivo(int valor, String campo) {
+        if (valor <= 0) {
+            throw new IllegalArgumentException("O campo " + campo + " deve ser um número maior que zero.");
+        }
+        return valor;
+    }
+}
+
+package model;
+
+public interface Relatorio {
+
+    void gerarRelatorio();
+}
+
+package model;
+
+public interface Autenticacao {
+
+    boolean autenticar(String login, String senha);
+}
+
+package model;
+
+public abstract class Usuario {
+
+    private String nome;
+    private String login;
+    private String senha;
+
+    protected Usuario(String nome) {
+        this.nome = Validacao.texto(nome, "Nome");
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = Validacao.texto(nome, "Nome");
+    }
+
+    public String getLogin() {
+        return login;
+    }
+
+    public void setLogin(String login) {
+        this.login = Validacao.texto(login, "Login");
+    }
+
+    public void setSenha(String senha) {
+        this.senha = Validacao.texto(senha, "Senha");
+    }
+
+    protected boolean credenciaisConferem(String login, String senha) {
+        return this.login != null
+                && this.senha != null
+                && this.login.equals(login)
+                && this.senha.equals(senha);
+    }
+}
+
+package model;
+
+public class Administrador extends Usuario implements Autenticacao {
+
+    public Administrador(String nome) {
+        super(nome);
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return credenciaisConferem(login, senha);
+    }
+}
+
+package model;
+
+public class Aluno extends Usuario implements Autenticacao, Relatorio {
+
+    private final int matricula;
+    private String curso;
+
+    public Aluno(String nome, int matricula, String curso) {
+        super(nome);
+        this.matricula = Validacao.positivo(matricula, "Matrícula");
+        this.curso = Validacao.texto(curso, "Curso");
+    }
+
+    public String getCurso() {
+        return curso;
+    }
+
+    public void setCurso(String curso) {
+        this.curso = Validacao.texto(curso, "Curso");
+    }
+
+    public int getMatricula() {
+        return matricula;
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return credenciaisConferem(login, senha);
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        System.out.println("--- Relatório de Aluno ---");
+        System.out.println("Nome: " + getNome());
+        System.out.println("Matrícula: " + matricula);
+        System.out.println("Curso: " + curso);
+    }
+}
+
+package model;
+
+public class Professor extends Usuario implements Autenticacao, Relatorio {
+
+    private String especialidade;
+    private final int registro;
+
+    public Professor(String nome, String especialidade, int registro) {
+        super(nome);
+        this.especialidade = Validacao.texto(especialidade, "Especialidade");
+        this.registro = Validacao.positivo(registro, "Registro");
+    }
+
+    public String getEspecialidade() {
+        return especialidade;
+    }
+
+    public void setEspecialidade(String especialidade) {
+        this.especialidade = Validacao.texto(especialidade, "Especialidade");
+    }
+
+    public int getRegistro() {
+        return registro;
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return credenciaisConferem(login, senha);
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        System.out.println("--- Relatório de Professor ---");
+        System.out.println("Nome: " + getNome());
+        System.out.println("Registro: " + registro);
+        System.out.println("Especialidade: " + especialidade);
+    }
+}
+
+package model;
+
+public class Curso implements Relatorio {
+
+    private String nome;
+    private final int codigo;
+    private int cargaHoraria;
+
+    public Curso(String nome, int codigo, int cargaHoraria) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+        this.codigo = Validacao.positivo(codigo, "Código do curso");
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+    }
+
+    public int getCodigo() {
+        return codigo;
+    }
+
+    public int getCargaHoraria() {
+        return cargaHoraria;
+    }
+
+    public void setCargaHoraria(int cargaHoraria) {
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
+    }
+
+    public void detalharCurso() {
+        System.out.println("Curso: " + nome
+                + " | Código: " + codigo
+                + " | Carga horária: " + cargaHoraria + "h");
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        System.out.println("--- Relatório de Curso ---");
+        System.out.println("Nome: " + nome);
+        System.out.println("Código: " + codigo);
+        System.out.println("Carga horária: " + cargaHoraria + "h");
+    }
+}
+
+package model;
+
+public class CursoPresencial extends Curso {
+
+    private String salaDeAula;
+
+    public CursoPresencial(String nome, int codigo, int cargaHoraria, String salaDeAula) {
+        super(nome, codigo, cargaHoraria);
+        this.salaDeAula = Validacao.texto(salaDeAula, "Sala de aula");
+    }
+
+    public String getSalaDeAula() {
+        return salaDeAula;
+    }
+
+    public void setSalaDeAula(String salaDeAula) {
+        this.salaDeAula = Validacao.texto(salaDeAula, "Sala de aula");
+    }
+
+    @Override
+    public void detalharCurso() {
+        System.out.println("Curso presencial: " + getNome()
+                + " | Código: " + getCodigo()
+                + " | Carga horária: " + getCargaHoraria() + "h"
+                + " | Sala de aula: " + salaDeAula);
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        super.gerarRelatorio();
+        System.out.println("Modalidade: Presencial");
+        System.out.println("Sala de aula: " + salaDeAula);
+    }
+}
+
+package model;
+
+public class CursoEAD extends Curso {
+
+    private String plataformaVirtual;
+
+    public CursoEAD(String nome, int codigo, int cargaHoraria, String plataformaVirtual) {
+        super(nome, codigo, cargaHoraria);
+        this.plataformaVirtual = Validacao.texto(plataformaVirtual, "Plataforma virtual");
+    }
+
+    public String getPlataformaVirtual() {
+        return plataformaVirtual;
+    }
+
+    public void setPlataformaVirtual(String plataformaVirtual) {
+        this.plataformaVirtual = Validacao.texto(plataformaVirtual, "Plataforma virtual");
+    }
+
+    @Override
+    public void detalharCurso() {
+        System.out.println("Curso EAD: " + getNome()
+                + " | Código: " + getCodigo()
+                + " | Carga horária: " + getCargaHoraria() + "h"
+                + " | Plataforma virtual: " + plataformaVirtual);
+    }
+
+    @Override
+    public void gerarRelatorio() {
+        super.gerarRelatorio();
+        System.out.println("Modalidade: EAD");
+        System.out.println("Plataforma virtual: " + plataformaVirtual);
+    }
+}
+
+package model;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Turma {
+
+    private final int codigo;
+    private Professor professor;
+    private Curso curso;
+    private final List<Aluno> listaAlunos = new ArrayList<>();
+
+    public Turma(int codigo, Professor professor, Curso curso) {
+        this.codigo = Validacao.positivo(codigo, "Código da turma");
+        if (professor == null) {
+            throw new IllegalArgumentException("A turma precisa de um professor.");
+        }
+        if (curso == null) {
+            throw new IllegalArgumentException("A turma precisa de um curso.");
+        }
+        this.professor = professor;
+        this.curso = curso;
+    }
+
+    public int getCodigo() {
+        return codigo;
+    }
+
+    public Professor getProfessor() {
+        return professor;
+    }
+
+    public Curso getCurso() {
+        return curso;
+    }
+
+    public List<Aluno> getListaAlunos() {
+        return Collections.unmodifiableList(listaAlunos);
+    }
+
+    public void adicionarAluno(Aluno aluno) {
+        if (aluno == null) {
+            throw new IllegalArgumentException("Aluno não pode ser nulo.");
+        }
+        if (listaAlunos.stream().anyMatch(a -> a.getMatricula() == aluno.getMatricula())) {
+            throw new IllegalArgumentException("Aluno já está matriculado nesta turma.");
+        }
+        listaAlunos.add(aluno);
+    }
+
+    public void removerAluno(Aluno aluno) {
+        if (aluno == null || !listaAlunos.removeIf(a -> a.getMatricula() == aluno.getMatricula())) {
+            throw new IllegalArgumentException("Aluno não está matriculado nesta turma.");
+        }
+    }
+
+    public void exibirResumo() {
+        System.out.println("Turma: " + codigo);
+        System.out.println("Professor: " + professor.getNome());
+        System.out.println("Curso: " + curso.getNome());
+        System.out.println("Alunos matriculados: " + listaAlunos.size());
+    }
+}
+
+package model;
+
+public class Avaliacao {
+
+    private double nota;
+    private final String descricao;
+    private final Aluno aluno;
+    private final Turma turma;
+
+    public Avaliacao(String descricao, Aluno aluno, Turma turma) {
+        this.descricao = Validacao.texto(descricao, "Descrição da avaliação");
+        if (aluno == null) {
+            throw new IllegalArgumentException("A avaliação precisa de um aluno.");
+        }
+        if (turma == null) {
+            throw new IllegalArgumentException("A avaliação precisa de uma turma.");
+        }
+        if (turma.getListaAlunos().stream().noneMatch(a -> a.getMatricula() == aluno.getMatricula())) {
+            throw new IllegalArgumentException("O aluno não está matriculado nesta turma.");
+        }
+        this.aluno = aluno;
+        this.turma = turma;
+    }
+
+    public void atribuirNota(double valor) {
+        if (Double.isNaN(valor) || valor < 0 || valor > 10) {
+            throw new IllegalArgumentException("Nota inválida. Informe uma nota entre 0 e 10.");
+        }
+        this.nota = valor;
+    }
+
+    public double getNota() {
+        return nota;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public Aluno getAluno() {
+        return aluno;
+    }
+
+    public Turma getTurma() {
+        return turma;
+    }
+}
+
+package repository;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import model.Aluno;
+
+public class AlunoRepository {
+
+    private final List<Aluno> alunos = new ArrayList<>();
+
+    public void adicionar(Aluno aluno) {
+        alunos.add(aluno);
+    }
+
+    public List<Aluno> listar() {
+        return Collections.unmodifiableList(alunos);
+    }
+
+    public Optional<Aluno> buscarPorMatricula(int matricula) {
+        return alunos.stream().filter(a -> a.getMatricula() == matricula).findFirst();
+    }
+}
+
+package repository;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import model.Professor;
+
+public class ProfessorRepository {
+
+    private final List<Professor> professores = new ArrayList<>();
+
+    public void adicionar(Professor professor) {
+        professores.add(professor);
+    }
+
+    public List<Professor> listar() {
+        return Collections.unmodifiableList(professores);
+    }
+
+    public Optional<Professor> buscarPorRegistro(int registro) {
+        return professores.stream().filter(p -> p.getRegistro() == registro).findFirst();
+    }
+}
+
+package repository;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import model.Curso;
+
+public class CursoRepository {
+
+    private final List<Curso> cursos = new ArrayList<>();
+
+    public void adicionar(Curso curso) {
+        cursos.add(curso);
+    }
+
+    public List<Curso> listar() {
+        return Collections.unmodifiableList(cursos);
+    }
+
+    public Optional<Curso> buscarPorCodigo(int codigo) {
+        return cursos.stream().filter(c -> c.getCodigo() == codigo).findFirst();
+    }
+}
+
+package repository;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import model.Turma;
+
+public class TurmaRepository {
+
+    private final List<Turma> turmas = new ArrayList<>();
+
+    public void adicionar(Turma turma) {
+        turmas.add(turma);
+    }
+
+    public List<Turma> listar() {
+        return Collections.unmodifiableList(turmas);
+    }
+
+    public Optional<Turma> buscarPorCodigo(int codigo) {
+        return turmas.stream().filter(t -> t.getCodigo() == codigo).findFirst();
+    }
+}
+
+package repository;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import model.Avaliacao;
+
+public class AvaliacaoRepository {
+
+    private final List<Avaliacao> avaliacoes = new ArrayList<>();
+
+    public void adicionar(Avaliacao avaliacao) {
+        avaliacoes.add(avaliacao);
+    }
+
+    public List<Avaliacao> listar() {
+        return Collections.unmodifiableList(avaliacoes);
+    }
+}
+
+package service;
+
+import java.util.List;
+import model.Aluno;
+import repository.AlunoRepository;
+
+public class AlunoService {
+
+    private final AlunoRepository repository;
+
+    public AlunoService(AlunoRepository repository) {
+        this.repository = repository;
+    }
+
+    public Aluno cadastrar(String nome, int matricula, String curso) {
+        Aluno aluno = new Aluno(nome, matricula, curso);
+        if (repository.buscarPorMatricula(matricula).isPresent()) {
+            throw new IllegalArgumentException("Já existe um aluno com a matrícula " + matricula + ".");
+        }
+        repository.adicionar(aluno);
+        return aluno;
+    }
+
+    public List<Aluno> listar() {
+        return repository.listar();
+    }
+
+    public Aluno buscarPorMatricula(int matricula) {
+        return repository.buscarPorMatricula(matricula)
+                .orElseThrow(() -> new IllegalArgumentException("Aluno não encontrado: matrícula " + matricula + "."));
+    }
+}
+
+package service;
+
+import java.util.List;
+import model.Professor;
+import repository.ProfessorRepository;
+
+public class ProfessorService {
+
+    private final ProfessorRepository repository;
+
+    public ProfessorService(ProfessorRepository repository) {
+        this.repository = repository;
+    }
+
+    public Professor cadastrar(String nome, String especialidade, int registro) {
+        Professor professor = new Professor(nome, especialidade, registro);
+        if (repository.buscarPorRegistro(registro).isPresent()) {
+            throw new IllegalArgumentException("Já existe um professor com o registro " + registro + ".");
+        }
+        repository.adicionar(professor);
+        return professor;
+    }
+
+    public List<Professor> listar() {
+        return repository.listar();
+    }
+
+    public Professor buscarPorRegistro(int registro) {
+        return repository.buscarPorRegistro(registro)
+                .orElseThrow(() -> new IllegalArgumentException("Professor não encontrado: registro " + registro + "."));
+    }
+}
+
+package service;
+
+import java.util.List;
+import model.Curso;
+import model.CursoEAD;
+import model.CursoPresencial;
+import repository.CursoRepository;
+
+public class CursoService {
+
+    private final CursoRepository repository;
+
+    public CursoService(CursoRepository repository) {
+        this.repository = repository;
+    }
+
+    public Curso cadastrarPresencial(String nome, int codigo, int cargaHoraria, String salaDeAula) {
+        return salvar(new CursoPresencial(nome, codigo, cargaHoraria, salaDeAula));
+    }
+
+    public Curso cadastrarEAD(String nome, int codigo, int cargaHoraria, String plataformaVirtual) {
+        return salvar(new CursoEAD(nome, codigo, cargaHoraria, plataformaVirtual));
+    }
+
+    public List<Curso> listar() {
+        return repository.listar();
+    }
+
+    public Curso buscarPorCodigo(int codigo) {
+        return repository.buscarPorCodigo(codigo)
+                .orElseThrow(() -> new IllegalArgumentException("Curso não encontrado: código " + codigo + "."));
+    }
+
+    private Curso salvar(Curso curso) {
+        if (repository.buscarPorCodigo(curso.getCodigo()).isPresent()) {
+            throw new IllegalArgumentException("Já existe um curso com o código " + curso.getCodigo() + ".");
+        }
+        repository.adicionar(curso);
+        return curso;
+    }
+}
+
+package service;
+
+import java.util.List;
+import model.Curso;
+import model.Professor;
+import model.Turma;
+import repository.TurmaRepository;
+
+public class TurmaService {
+
+    private final TurmaRepository repository;
+    private final ProfessorService professorService;
+    private final CursoService cursoService;
+    private final AlunoService alunoService;
+
+    public TurmaService(TurmaRepository repository, ProfessorService professorService,
+                        CursoService cursoService, AlunoService alunoService) {
+        this.repository = repository;
+        this.professorService = professorService;
+        this.cursoService = cursoService;
+        this.alunoService = alunoService;
+    }
+
+    public Turma criar(int codigo, int registroProfessor, int codigoCurso) {
+        Professor professor = professorService.buscarPorRegistro(registroProfessor);
+        Curso curso = cursoService.buscarPorCodigo(codigoCurso);
+        Turma turma = new Turma(codigo, professor, curso);
+        if (repository.buscarPorCodigo(codigo).isPresent()) {
+            throw new IllegalArgumentException("Já existe uma turma com o código " + codigo + ".");
+        }
+        repository.adicionar(turma);
+        return turma;
+    }
+
+    public void matricular(int codigoTurma, int matricula) {
+        Turma turma = buscarPorCodigo(codigoTurma);
+        turma.adicionarAluno(alunoService.buscarPorMatricula(matricula));
+    }
+
+    public void remover(int codigoTurma, int matricula) {
+        Turma turma = buscarPorCodigo(codigoTurma);
+        turma.removerAluno(alunoService.buscarPorMatricula(matricula));
+    }
+
+    public List<Turma> listar() {
+        return repository.listar();
+    }
+
+    public Turma buscarPorCodigo(int codigo) {
+        return repository.buscarPorCodigo(codigo)
+                .orElseThrow(() -> new IllegalArgumentException("Turma não encontrada: código " + codigo + "."));
+    }
+}
+
+package service;
+
+import java.util.List;
+import model.Aluno;
+import model.Avaliacao;
+import model.Turma;
+import repository.AvaliacaoRepository;
+
+public class AvaliacaoService {
+
+    private final AvaliacaoRepository repository;
+    private final AlunoService alunoService;
+    private final TurmaService turmaService;
+
+    public AvaliacaoService(AvaliacaoRepository repository, AlunoService alunoService, TurmaService turmaService) {
+        this.repository = repository;
+        this.alunoService = alunoService;
+        this.turmaService = turmaService;
+    }
+
+    public Avaliacao registrar(String descricao, int matricula, int codigoTurma, double nota) {
+        Aluno aluno = alunoService.buscarPorMatricula(matricula);
+        Turma turma = turmaService.buscarPorCodigo(codigoTurma);
+        Avaliacao avaliacao = new Avaliacao(descricao, aluno, turma);
+        avaliacao.atribuirNota(nota);
+        repository.adicionar(avaliacao);
+        return avaliacao;
+    }
+
+    public List<Avaliacao> listar() {
+        return repository.listar();
+    }
+}
+
+package ui;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
+import model.Avaliacao;
+import model.Relatorio;
+import model.Turma;
+import service.AlunoService;
+import service.AvaliacaoService;
+import service.CursoService;
+import service.ProfessorService;
+import service.TurmaService;
+
+public class Menu {
+
+    private final AlunoService alunoService;
+    private final ProfessorService professorService;
+    private final CursoService cursoService;
+    private final TurmaService turmaService;
+    private final AvaliacaoService avaliacaoService;
+    private final Scanner entrada = new Scanner(System.in);
+
+    public Menu(AlunoService alunoService, ProfessorService professorService, CursoService cursoService,
+                TurmaService turmaService, AvaliacaoService avaliacaoService) {
+        this.alunoService = alunoService;
+        this.professorService = professorService;
+        this.cursoService = cursoService;
+        this.turmaService = turmaService;
+        this.avaliacaoService = avaliacaoService;
+    }
+
+    public void iniciar() {
+        int opcao = -1;
+        try {
+            while (opcao != 0) {
+                exibirMenu();
+                opcao = lerOpcao();
+                executar(opcao);
+            }
+        } catch (NoSuchElementException e) {
+            System.out.println();
+            System.out.println("Entrada encerrada.");
+        }
+    }
+
+    private void exibirMenu() {
+        System.out.println();
+        System.out.println("===== SISTEMA DE GESTÃO EDUCACIONAL =====");
+        System.out.println("1  - Cadastrar aluno");
+        System.out.println("2  - Cadastrar professor");
+        System.out.println("3  - Cadastrar curso");
+        System.out.println("4  - Criar turma");
+        System.out.println("5  - Matricular aluno na turma");
+        System.out.println("6  - Remover aluno da turma");
+        System.out.println("7  - Resumo da turma");
+        System.out.println("8  - Registrar avaliação");
+        System.out.println("9  - Listar avaliações");
+        System.out.println("10 - Relatórios");
+        System.out.println("0  - Sair");
+        System.out.print("Escolha uma opção: ");
+    }
+
+    private void executar(int opcao) {
+        try {
+            switch (opcao) {
+                case 1:
+                    cadastrarAluno();
+                    break;
+                case 2:
+                    cadastrarProfessor();
+                    break;
+                case 3:
+                    cadastrarCurso();
+                    break;
+                case 4:
+                    criarTurma();
+                    break;
+                case 5:
+                    matricularAluno();
+                    break;
+                case 6:
+                    removerAluno();
+                    break;
+                case 7:
+                    resumoDaTurma();
+                    break;
+                case 8:
+                    registrarAvaliacao();
+                    break;
+                case 9:
+                    listarAvaliacoes();
+                    break;
+                case 10:
+                    menuRelatorios();
+                    break;
+                case 0:
+                    System.out.println("Encerrando o sistema.");
+                    break;
+                default:
+                    System.out.println("Opção inválida. Escolha um número de 0 a 10.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    private void cadastrarAluno() {
+        String nome = lerTexto("Nome");
+        int matricula = lerInteiro("Matrícula");
+        String curso = lerTexto("Curso");
+        alunoService.cadastrar(nome, matricula, curso);
+        System.out.println("Aluno cadastrado com sucesso.");
+    }
+
+    private void cadastrarProfessor() {
+        String nome = lerTexto("Nome");
+        String especialidade = lerTexto("Especialidade");
+        int registro = lerInteiro("Registro");
+        professorService.cadastrar(nome, especialidade, registro);
+        System.out.println("Professor cadastrado com sucesso.");
+    }
+
+    private void cadastrarCurso() {
+        String nome = lerTexto("Nome do curso");
+        int codigo = lerInteiro("Código");
+        int cargaHoraria = lerInteiro("Carga horária");
+        int tipo = lerInteiro("Tipo (1 - Presencial, 2 - EAD)");
+        if (tipo == 1) {
+            String sala = lerTexto("Sala de aula");
+            cursoService.cadastrarPresencial(nome, codigo, cargaHoraria, sala);
+        } else if (tipo == 2) {
+            String plataforma = lerTexto("Plataforma virtual");
+            cursoService.cadastrarEAD(nome, codigo, cargaHoraria, plataforma);
+        } else {
+            throw new IllegalArgumentException("Tipo de curso inválido. Escolha 1 ou 2.");
+        }
+        System.out.println("Curso cadastrado com sucesso.");
+    }
+
+    private void criarTurma() {
+        int codigo = lerInteiro("Código da turma");
+        int registro = lerInteiro("Registro do professor");
+        int codigoCurso = lerInteiro("Código do curso");
+        turmaService.criar(codigo, registro, codigoCurso);
+        System.out.println("Turma criada com sucesso.");
+    }
+
+    private void matricularAluno() {
+        int codigoTurma = lerInteiro("Código da turma");
+        int matricula = lerInteiro("Matrícula do aluno");
+        turmaService.matricular(codigoTurma, matricula);
+        System.out.println("Aluno matriculado com sucesso.");
+    }
+
+    private void removerAluno() {
+        int codigoTurma = lerInteiro("Código da turma");
+        int matricula = lerInteiro("Matrícula do aluno");
+        turmaService.remover(codigoTurma, matricula);
+        System.out.println("Aluno removido da turma com sucesso.");
+    }
+
+    private void resumoDaTurma() {
+        int codigoTurma = lerInteiro("Código da turma");
+        Turma turma = turmaService.buscarPorCodigo(codigoTurma);
+        System.out.println();
+        turma.exibirResumo();
+    }
+
+    private void registrarAvaliacao() {
+        String descricao = lerTexto("Descrição da avaliação");
+        int matricula = lerInteiro("Matrícula do aluno");
+        int codigoTurma = lerInteiro("Código da turma");
+        double nota = lerNumero("Nota (0 a 10)");
+        avaliacaoService.registrar(descricao, matricula, codigoTurma, nota);
+        System.out.println("Avaliação registrada com sucesso.");
+    }
+
+    private void listarAvaliacoes() {
+        List<Avaliacao> avaliacoes = avaliacaoService.listar();
+        if (avaliacoes.isEmpty()) {
+            System.out.println("Nenhuma avaliação registrada.");
+            return;
+        }
+        System.out.println();
+        for (Avaliacao a : avaliacoes) {
+            System.out.println("- " + a.getDescricao()
+                    + " | Aluno: " + a.getAluno().getNome()
+                    + " | Turma: " + a.getTurma().getCodigo()
+                    + " | Nota: " + String.format(Locale.forLanguageTag("pt-BR"), "%.1f", a.getNota()));
+        }
+    }
+
+    private void menuRelatorios() {
+        int opcao = -1;
+        while (opcao != 0) {
+            System.out.println();
+            System.out.println("===== RELATÓRIOS =====");
+            System.out.println("1 - Relatórios dos alunos");
+            System.out.println("2 - Relatórios dos professores");
+            System.out.println("3 - Relatórios dos cursos");
+            System.out.println("4 - Todos os relatórios em sequência");
+            System.out.println("0 - Voltar");
+            System.out.print("Escolha uma opção: ");
+            opcao = lerOpcao();
+
+            switch (opcao) {
+                case 1:
+                    gerarRelatorios(alunoService.listar());
+                    break;
+                case 2:
+                    gerarRelatorios(professorService.listar());
+                    break;
+                case 3:
+                    gerarRelatorios(cursoService.listar());
+                    break;
+                case 4:
+                    List<Relatorio> todos = new ArrayList<>();
+                    todos.addAll(alunoService.listar());
+                    todos.addAll(professorService.listar());
+                    todos.addAll(cursoService.listar());
+                    gerarRelatorios(todos);
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("Opção inválida. Escolha um número de 0 a 4.");
+            }
+        }
+    }
+
+    private void gerarRelatorios(List<? extends Relatorio> relatorios) {
+        System.out.println();
+        if (relatorios.isEmpty()) {
+            System.out.println("Nenhum registro cadastrado.");
+            return;
+        }
+        for (Relatorio relatorio : relatorios) {
+            relatorio.gerarRelatorio();
+            System.out.println();
+        }
+    }
+
+    private int lerOpcao() {
+        try {
+            return Integer.parseInt(entrada.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private String lerTexto(String rotulo) {
+        System.out.print(rotulo + ": ");
+        return entrada.nextLine();
+    }
+
+    private int lerInteiro(String rotulo) {
+        while (true) {
+            String texto = lerTexto(rotulo).trim();
+            try {
+                return Integer.parseInt(texto);
+            } catch (NumberFormatException e) {
+                System.out.println("Valor inválido. Digite um número inteiro.");
+            }
+        }
+    }
+
+    private double lerNumero(String rotulo) {
+        while (true) {
+            String texto = lerTexto(rotulo).trim().replace(',', '.');
+            try {
+                return Double.parseDouble(texto);
+            } catch (NumberFormatException e) {
+                System.out.println("Valor inválido. Digite um número, por exemplo 7,5.");
+            }
+        }
+    }
+}
+
+import repository.AlunoRepository;
+import repository.AvaliacaoRepository;
+import repository.CursoRepository;
+import repository.ProfessorRepository;
+import repository.TurmaRepository;
+import service.AlunoService;
+import service.AvaliacaoService;
+import service.CursoService;
+import service.ProfessorService;
+import service.TurmaService;
+import ui.Menu;
+
+public class Main {
+
+    public static void main(String[] args) {
+        AlunoRepository alunoRepository = new AlunoRepository();
+        ProfessorRepository professorRepository = new ProfessorRepository();
+        CursoRepository cursoRepository = new CursoRepository();
+        TurmaRepository turmaRepository = new TurmaRepository();
+        AvaliacaoRepository avaliacaoRepository = new AvaliacaoRepository();
+
+        AlunoService alunoService = new AlunoService(alunoRepository);
+        ProfessorService professorService = new ProfessorService(professorRepository);
+        CursoService cursoService = new CursoService(cursoRepository);
+        TurmaService turmaService = new TurmaService(turmaRepository, professorService, cursoService, alunoService);
+        AvaliacaoService avaliacaoService = new AvaliacaoService(avaliacaoRepository, alunoService, turmaService);
+
+        Menu menu = new Menu(alunoService, professorService, cursoService, turmaService, avaliacaoService);
+        menu.iniciar();
+    }
+}

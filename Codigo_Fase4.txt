@@ -1,0 +1,92 @@
+FASE 4 - DIFERENTES TIPOS DE CURSOS (HERANÇA E POLIMORFISMO)
+
+public class Curso {
+
+    private String nome;
+    private final int codigo;
+    private int cargaHoraria;
+
+    public Curso(String nome, int codigo, int cargaHoraria) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+        this.codigo = Validacao.positivo(codigo, "Código do curso");
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = Validacao.texto(nome, "Nome do curso");
+    }
+
+    public int getCodigo() {
+        return codigo;
+    }
+
+    public int getCargaHoraria() {
+        return cargaHoraria;
+    }
+
+    public void setCargaHoraria(int cargaHoraria) {
+        this.cargaHoraria = Validacao.positivo(cargaHoraria, "Carga horária");
+    }
+
+    public void detalharCurso() {
+        System.out.println("Curso: " + nome
+                + " | Código: " + codigo
+                + " | Carga horária: " + cargaHoraria + "h");
+    }
+}
+
+public class CursoPresencial extends Curso {
+
+    private String salaDeAula;
+
+    public CursoPresencial(String nome, int codigo, int cargaHoraria, String salaDeAula) {
+        super(nome, codigo, cargaHoraria);
+        this.salaDeAula = Validacao.texto(salaDeAula, "Sala de aula");
+    }
+
+    public String getSalaDeAula() {
+        return salaDeAula;
+    }
+
+    public void setSalaDeAula(String salaDeAula) {
+        this.salaDeAula = Validacao.texto(salaDeAula, "Sala de aula");
+    }
+
+    @Override
+    public void detalharCurso() {
+        System.out.println("Curso presencial: " + getNome()
+                + " | Código: " + getCodigo()
+                + " | Carga horária: " + getCargaHoraria() + "h"
+                + " | Sala de aula: " + salaDeAula);
+    }
+}
+
+public class CursoEAD extends Curso {
+
+    private String plataformaVirtual;
+
+    public CursoEAD(String nome, int codigo, int cargaHoraria, String plataformaVirtual) {
+        super(nome, codigo, cargaHoraria);
+        this.plataformaVirtual = Validacao.texto(plataformaVirtual, "Plataforma virtual");
+    }
+
+    public String getPlataformaVirtual() {
+        return plataformaVirtual;
+    }
+
+    public void setPlataformaVirtual(String plataformaVirtual) {
+        this.plataformaVirtual = Validacao.texto(plataformaVirtual, "Plataforma virtual");
+    }
+
+    @Override
+    public void detalharCurso() {
+        System.out.println("Curso EAD: " + getNome()
+                + " | Código: " + getCodigo()
+                + " | Carga horária: " + getCargaHoraria() + "h"
+                + " | Plataforma virtual: " + plataformaVirtual);
+    }
+}

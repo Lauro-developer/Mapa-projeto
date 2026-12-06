@@ -1,30 +1,26 @@
 package repository;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import model.Aluno;
 
 public class AlunoRepository {
 
-  // Cria a referência para a lista de alunos//
-  private ArrayList<Aluno> alunos;
+  // Armazenamento temporário em lista (somente em memória)
+  private final ArrayList<Aluno> alunos = new ArrayList<>();
 
-  // Inicializa a lista vazia//
-  public AlunoRepository() {
-    this.alunos = new ArrayList<>();
-  }
-
-  // Adiciona um aluno à lista//
   public void adicionarAluno(Aluno aluno) {
     alunos.add(aluno);
   }
 
-  // Retorna todos os alunos cadastrados//
-  public ArrayList<Aluno> listarAlunos() {
-    return alunos;
+  // Visão somente leitura: quem consome não altera a lista interna
+  public List<Aluno> listarAlunos() {
+    return Collections.unmodifiableList(alunos);
+  }
+
+  public Optional<Aluno> buscarPorMatricula(int matricula) {
+    return alunos.stream().filter(a -> a.getMatricula() == matricula).findFirst();
   }
 }
-
-// Cria a referência para a lista de Cursos//
-// Inicializa a lista vazia//
-// Adiciona um curso à lista/
-// Retorna todos os cursos cadastrados//

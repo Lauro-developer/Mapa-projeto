@@ -1,0 +1,47 @@
+FASE 3 - CONTROLE DE AVALIAÇÕES (ENCAPSULAMENTO)
+
+public class Avaliacao {
+
+    private double nota;
+    private final String descricao;
+    private final Aluno aluno;
+    private final Turma turma;
+
+    public Avaliacao(String descricao, Aluno aluno, Turma turma) {
+        this.descricao = Validacao.texto(descricao, "Descrição da avaliação");
+        if (aluno == null) {
+            throw new IllegalArgumentException("A avaliação precisa de um aluno.");
+        }
+        if (turma == null) {
+            throw new IllegalArgumentException("A avaliação precisa de uma turma.");
+        }
+        if (turma.getListaAlunos().stream().noneMatch(a -> a.getMatricula() == aluno.getMatricula())) {
+            throw new IllegalArgumentException("O aluno não está matriculado nesta turma.");
+        }
+        this.aluno = aluno;
+        this.turma = turma;
+    }
+
+    public void atribuirNota(double valor) {
+        if (Double.isNaN(valor) || valor < 0 || valor > 10) {
+            throw new IllegalArgumentException("Nota inválida. Informe uma nota entre 0 e 10.");
+        }
+        this.nota = valor;
+    }
+
+    public double getNota() {
+        return nota;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public Aluno getAluno() {
+        return aluno;
+    }
+
+    public Turma getTurma() {
+        return turma;
+    }
+}

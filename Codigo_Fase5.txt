@@ -1,0 +1,114 @@
+FASE 5 - AUTENTICAÇÃO E PERFIS (INTERFACES E ABSTRAÇÃO)
+
+public interface Autenticacao {
+
+    boolean autenticar(String login, String senha);
+}
+
+public abstract class Usuario {
+
+    private String nome;
+    private String login;
+    private String senha;
+
+    protected Usuario(String nome) {
+        this.nome = Validacao.texto(nome, "Nome");
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = Validacao.texto(nome, "Nome");
+    }
+
+    public String getLogin() {
+        return login;
+    }
+
+    public void setLogin(String login) {
+        this.login = Validacao.texto(login, "Login");
+    }
+
+    public void setSenha(String senha) {
+        this.senha = Validacao.texto(senha, "Senha");
+    }
+
+    protected boolean credenciaisConferem(String login, String senha) {
+        return this.login != null
+                && this.senha != null
+                && this.login.equals(login)
+                && this.senha.equals(senha);
+    }
+}
+
+public class Administrador extends Usuario implements Autenticacao {
+
+    public Administrador(String nome) {
+        super(nome);
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return credenciaisConferem(login, senha);
+    }
+}
+
+public class Aluno extends Usuario implements Autenticacao {
+
+    private final int matricula;
+    private String curso;
+
+    public Aluno(String nome, int matricula, String curso) {
+        super(nome);
+        this.matricula = Validacao.positivo(matricula, "Matrícula");
+        this.curso = Validacao.texto(curso, "Curso");
+    }
+
+    public String getCurso() {
+        return curso;
+    }
+
+    public void setCurso(String curso) {
+        this.curso = Validacao.texto(curso, "Curso");
+    }
+
+    public int getMatricula() {
+        return matricula;
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return credenciaisConferem(login, senha);
+    }
+}
+
+public class Professor extends Usuario implements Autenticacao {
+
+    private String especialidade;
+    private final int registro;
+
+    public Professor(String nome, String especialidade, int registro) {
+        super(nome);
+        this.especialidade = Validacao.texto(especialidade, "Especialidade");
+        this.registro = Validacao.positivo(registro, "Registro");
+    }
+
+    public String getEspecialidade() {
+        return especialidade;
+    }
+
+    public void setEspecialidade(String especialidade) {
+        this.especialidade = Validacao.texto(especialidade, "Especialidade");
+    }
+
+    public int getRegistro() {
+        return registro;
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return credenciaisConferem(login, senha);
+    }
+}

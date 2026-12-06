@@ -1,61 +1,73 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.OptionalDouble;
 
-public class Aluno extends Usuario implements Autenticacao {
-    private String nome;
-    private int matricula;
+public class Aluno extends Usuario implements Autenticacao, Relatorio {
+    private final int matricula;
     private String curso;
-    private ArrayList<Avaliacao> avaliacoes;
+    // Inicializada na declaração: vale para qualquer construtor.
+    private final ArrayList<Avaliacao> avaliacoes = new ArrayList<>();
 
-    public void setCurso(String curso) {
-        this.curso = curso;
+    public Aluno(String nome, int matricula, String curso) {
+        super(nome);
+        this.matricula = Validacao.positivo(matricula, "Matrícula");
+        this.curso = Validacao.texto(curso, "Curso");
     }
 
     public String getCurso() {
         return curso;
     }
 
-    public void setMatricula(int matricula) {
-        this.matricula = matricula;
+    public void setCurso(String curso) {
+        this.curso = Validacao.texto(curso, "Curso");
     }
 
+    // A matrícula identifica o aluno: só tem getter.
     public int getMatricula() {
         return matricula;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public ArrayList<Avaliacao> getAvaliacoes() {
-        return avaliacoes;
-    }
-
-    public Aluno() {
-        avaliacoes = new ArrayList<Avaliacao>();
+    /** Visão somente leitura: as avaliações só entram por adicionarAvaliacao(). */
+    public List<Avaliacao> getAvaliacoes() {
+        return Collections.unmodifiableList(avaliacoes);
     }
 
     public void adicionarAvaliacao(Avaliacao avaliacao) {
+        if (avaliacao == null) {
+            throw new IllegalArgumentException("Avaliação não pode ser nula.");
+        }
         avaliacoes.add(avaliacao);
     }
 
-    @Override
-    public void autenticar(String login, String senha) {
-        if (login.equals(getLogin()) && senha.equals(getSenha())) {
-            System.out.println("Bem vindo ao Sistema:" + nome);
-        } else {
-            System.out.println("Erro ao tentar logar, senha ou login incorreto");
-        }
+    public OptionalDouble calcularMedia() {
+        return avaliacoes.stream().mapToDouble(Avaliacao::getNota).average();
     }
 
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return credenciaisConferem(login, senha);
+    }
+
+    @Override
     public void gerarRelatorio() {
-        System.out.println("Nome: " + nome);
+        System.out.println("Nome: " + getNome());
         System.out.println("Matrícula: " + matricula);
         System.out.println("Curso: " + curso);
+
+        if (avaliacoes.isEmpty()) {
+            System.out.println("Avaliações: nenhuma registrada.");
+            return;
+        }
+
+        System.out.println("Avaliações:");
+        for (Avaliacao a : avaliacoes) {
+            System.out.println("  - " + a.getDescricao()
+                    + " (turma " + a.getTurma().getCodigo() + "): "
+                    + Avaliacao.formatarNota(a.getNota()));
+        }
+        calcularMedia().ifPresent(m -> System.out.println("Média: " + Avaliacao.formatarNota(m)));
     }
 }

@@ -1,25 +1,25 @@
 package repository;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import model.Professor;
 
 public class ProfessorRepository {
-  // Cria a referência para a lista de professores//
-  private ArrayList<Professor> professores;
 
-  // Inicializa a lista vazia//
-  public ProfessorRepository() {
-    this.professores = new ArrayList<>();
-  }
+  // Armazenamento temporário em lista (somente em memória)
+  private final ArrayList<Professor> professores = new ArrayList<>();
 
-  // Adiciona um professor à lista/
   public void adicionarProfessor(Professor professor) {
     professores.add(professor);
   }
 
-  // Retorna todos os professores cadastrados//
-  public ArrayList<Professor> listarProfessores() {
-    return professores;
+  public List<Professor> listarProfessores() {
+    return Collections.unmodifiableList(professores);
   }
 
+  public Optional<Professor> buscarPorRegistro(int registro) {
+    return professores.stream().filter(p -> p.getRegistro() == registro).findFirst();
+  }
 }
